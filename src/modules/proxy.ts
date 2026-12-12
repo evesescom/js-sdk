@@ -30,6 +30,11 @@ export class Proxy {
     return this.client.request({ method: 'GET', path: '/api/v1/proxy/endpoints' });
   }
 
+  /** Remaining prepaid proxy balances (per provider). */
+  async quotas(): Promise<Record<string, unknown>> {
+    return this.client.request({ method: 'GET', path: '/api/v1/proxy/quotas' });
+  }
+
   /**
    * Available targeting for a proxy type: residential geo (countries/regions/
    * sets) or a static family's catalogue locations. Defaults to residential.
@@ -162,7 +167,7 @@ export class Proxy {
 
   /** Reset the residential sticky sessions (next request rotates IPs). */
   async resetSessions(): Promise<Record<string, unknown>> {
-    return this.client.request({ method: 'POST', path: '/api/v1/proxy/sessions-reset' });
+    return this.client.request({ method: 'POST', path: '/api/v1/proxy/sessions/reset' });
   }
 
   /** Activate the free trial for proxies (one-shot per account). */

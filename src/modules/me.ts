@@ -7,6 +7,7 @@ import type { Me } from '../types';
  * points to show).
  *
  *   - GET /api/v1/me
+ *   - GET /api/v1/me/loyalty
  */
 export class MeModule {
   constructor(private readonly client: Eveses) {}
@@ -28,5 +29,14 @@ export class MeModule {
           : {},
       raw: d,
     };
+  }
+
+  /** The caller's loyalty tier / weekly-spend status. */
+  async loyalty(): Promise<Record<string, unknown>> {
+    const res = await this.client.request<Record<string, unknown>>({
+      method: 'GET',
+      path: '/api/v1/me/loyalty',
+    });
+    return res && typeof res === 'object' ? res : {};
   }
 }

@@ -130,3 +130,28 @@ test('proxy.subscriptionPause posts to the subscription route', async () => {
   assert.equal(calls[0].init.method, 'POST');
   assert.equal(sub.status, 'paused');
 });
+
+test('read-only helpers hit the routes the API serves', async () => {
+  const { fn, calls } = makeFetch([
+    { status: 200, body: { ok: true } },
+    { status: 200, body: { iproyal: { gb_left: 3 } } },
+    { status: 200, body: { tier: 'silver' } },
+    { status: 200, body: { active: 1 } },
+  ]);
+  const client = new Eveses({ apiKey: 'k', baseUrl: 'https://x.test', fetch: fn });
+
+  await client.proxy.resetSessions();
+  await client.proxy.quotas();
+  assert.deepEqual(await client.me.loyalty(), { tier: 'silver' });
+  await client.numbers.summary();
+
+  assert.deepEqual(
+    calls.map((c) => `${c.init.method} ${c.url}`),
+    [
+      'POST https://x.test/api/v1/proxy/sessions/reset',
+      'GET https://x.test/api/v1/proxy/quotas',
+      'GET https://x.test/api/v1/me/loyalty',
+      'GET https://x.test/api/v1/numbers/orders/summary',
+    ],
+  );
+});

@@ -4,6 +4,20 @@ All notable changes to this SDK. Versions follow the API's own
 [changelog](https://eveses.com/changelog/api); the SDK version and the API
 version are deliberately not the same number.
 
+## 0.7.3
+
+### Fixed
+
+- `proxy.resetSessions()` posted to `/api/v1/proxy/sessions-reset`, which the
+  API does not serve (404). It now posts to `/api/v1/proxy/sessions/reset`,
+  like the Python, PHP and Go SDKs.
+
+### Added
+
+- `proxy.quotas()` — `GET /api/v1/proxy/quotas`.
+- `me.loyalty()` — `GET /api/v1/me/loyalty`.
+- `numbers.summary()` — `GET /api/v1/numbers/orders/summary`.
+
 ## 0.7.2
 
 ### Fixed

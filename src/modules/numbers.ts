@@ -123,6 +123,14 @@ export class Numbers {
     };
   }
 
+  /** Aggregate counts / totals across the caller's number orders. */
+  async summary(): Promise<Record<string, unknown>> {
+    return this.client.request<Record<string, unknown>>({
+      method: 'GET',
+      path: '/api/v1/numbers/orders/summary',
+    });
+  }
+
   /** Cancel an order (releases number, refunds where the upstream supports it). */
   async cancel(orderId: string): Promise<Order> {
     return this.action(orderId, 'cancel');

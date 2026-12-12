@@ -87,6 +87,7 @@ const orders = await client.numbers.batch([
 // Read
 const fresh = await client.numbers.get(order.orderId);
 const sms   = await client.numbers.sms(order.orderId);
+const stats = await client.numbers.summary();               // aggregate counts across your orders
 //   sms.stored — delivered to us via upstream webhook
 //   sms.fresh  — pulled from the upstream provider on demand
 
@@ -119,6 +120,7 @@ details come back under the white-label host.
 // Browse
 const pricing   = await client.proxy.pricing();                     // residential GB ladder + static catalogue
 const endpoints = await client.proxy.endpoints();                   // white-label host + ports
+const quotas    = await client.proxy.quotas();                      // prepaid balances per provider
 const locations = await client.proxy.locations('residential');      // targeting options
 const geo       = await client.proxy.locationsDetail('us');         // per-country states / cities / ISPs
 
@@ -289,6 +291,7 @@ const q = await client.quotas.all();
 // The authenticated account — gate product UI on features instead of build flags
 const me = await client.me.get();
 if (me.features.proxy) { /* show proxies */ }
+const loyalty = await client.me.loyalty();                  // tier + weekly-spend status
 console.log(me.abilities); // e.g. ["*"]
 ```
 
@@ -388,6 +391,21 @@ node --test tests/
 ```
 
 ## Changelog
+
+### 0.7.3
+
+Current version: **0.7.3**.
+
+- Fixed: `proxy.resetSessions()` called `/api/v1/proxy/sessions-reset`, which
+  returned 404. It now calls `/api/v1/proxy/sessions/reset`.
+- New: `proxy.quotas()` returns the remaining prepaid proxy balances.
+- New: `me.loyalty()` returns the loyalty tier and weekly-spend status.
+- New: `numbers.summary()` returns aggregate counts across your number orders.
+
+### 0.7.0 – 0.7.2
+
+Billing module; default base URL is `https://api.eveses.com`; the
+`User-Agent` follows the package version. See `CHANGELOG.md`.
 
 ### 0.6.0
 
