@@ -4,6 +4,19 @@ All notable changes to this SDK. Versions follow the API's own
 [changelog](https://eveses.com/changelog/api); the SDK version and the API
 version are deliberately not the same number.
 
+## 0.8.0
+
+### Added
+
+- `browser` module — cloud Chrome over CDP: `rates()`, `start()`, `list()`,
+  `release()`, `setProxy()` (another exit country, a fresh IP or no proxy
+  for a running browser), `recording()` (MP4 bytes), `profiles()`,
+  `createProfile()`, `deleteProfile()`. Wraps `/api/v1/browser/*`.
+- `serp` module — `rates()` and `search()` over `/api/v1/serp/*`: live
+  Google web, news, images and places results.
+- Examples: `examples/cloud-browser.ts` (Playwright over CDP, residential
+  proxy, profile, recording download) and `examples/serp-search.ts`.
+
 ## 0.7.3
 
 ### Fixed

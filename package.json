@@ -1,7 +1,7 @@
 {
   "name": "@eveses/sdk",
-  "version": "0.7.3",
-  "description": "Official Eveses SDK for the /api/v1 surface — numbers, wallet, proxy, webunblocker, emails, trial, captcha, orders, pricing, quotas, webhooks.",
+  "version": "0.8.0",
+  "description": "Official Eveses SDK for the /api/v1 surface — numbers, wallet, proxy, webunblocker, emails, trial, captcha, cloud browser, search API, orders, pricing, quotas, webhooks.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "commonjs",
@@ -24,6 +24,9 @@
     "webunblocker",
     "emails",
     "captcha",
+    "browser",
+    "playwright",
+    "serp",
     "sdk",
     "api"
   ],
@@ -36,7 +39,8 @@
     "url": "https://github.com/evesescom/js-sdk"
   },
   "devDependencies": {
-    "typescript": "^5.4.0",
-    "@types/node": "^20.0.0"
+    "@types/node": "^20.0.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.4.0"
   }
 }

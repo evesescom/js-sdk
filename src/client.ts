@@ -8,6 +8,7 @@ import {
   EvesesServerError,
   EvesesValidationError,
 } from './errors';
+import { Browser } from './modules/browser';
 import { Captcha } from './modules/captcha';
 import { Emails } from './modules/emails';
 import { Marketplace } from './modules/marketplace';
@@ -17,6 +18,7 @@ import { Orders } from './modules/orders';
 import { Pricing } from './modules/pricing';
 import { Proxy } from './modules/proxy';
 import { QuotasModule } from './modules/quotas';
+import { Serp } from './modules/serp';
 import { Trial } from './modules/trial';
 import { Billing } from './modules/billing';
 import { Wallet } from './modules/wallet';
@@ -25,7 +27,7 @@ import { Webhooks } from './modules/webhooks';
 
 const DEFAULT_BASE_URL = 'https://api.eveses.com';
 const DEFAULT_TIMEOUT_MS = 30_000;
-const DEFAULT_USER_AGENT = '@eveses/sdk-js/0.7.3';
+const DEFAULT_USER_AGENT = '@eveses/sdk-js/0.8.0';
 
 /** Internal request shape used by every module. */
 export interface RequestOptions {
@@ -56,6 +58,8 @@ export class Eveses {
   public readonly wallet: Wallet;
   public readonly billing: Billing;
   public readonly captcha: Captcha;
+  public readonly browser: Browser;
+  public readonly serp: Serp;
   public readonly emails: Emails;
   public readonly proxy: Proxy;
   public readonly marketplace: Marketplace;
@@ -97,6 +101,8 @@ export class Eveses {
     this.wallet = new Wallet(this);
     this.billing = new Billing(this);
     this.captcha = new Captcha(this);
+    this.browser = new Browser(this);
+    this.serp = new Serp(this);
     this.emails = new Emails(this);
     this.proxy = new Proxy(this);
     this.marketplace = new Marketplace(this);

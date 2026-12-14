@@ -535,3 +535,143 @@ export interface Me {
   /** Full snake_case server payload — carries all remaining `me` fields. */
   raw: Record<string, unknown>;
 }
+
+// ---------------------------------------------------------------------------
+// Cloud browser
+// ---------------------------------------------------------------------------
+
+/** Response of `client.browser.rates`. Prices in µUSD (1e-6 USD). */
+export interface BrowserRates {
+  pricePerMinuteMicroUsd: number;
+  /** Added per minute when `solveCaptcha` is on. */
+  captchaPerMinuteMicroUsd: number;
+  /** Residential proxy traffic, per MB. */
+  proxyPerMbMicroUsd: number;
+  maxMinutes: number;
+  /** How many browsers may run at once. */
+  maxConcurrent: number;
+  /** Whether `proxyUrl` (your own proxy) is accepted. */
+  ownProxy: boolean;
+  profiles: boolean;
+  recording: boolean;
+  /** Whether `setProxy` works on a running browser. */
+  proxySwitch: boolean;
+  raw?: Record<string, unknown>;
+}
+
+/** Input to `client.browser.start`. Every field is optional. */
+export interface BrowserStartOptions {
+  /** Longest the session may run, 1 to `maxMinutes`. Defaults to 10. */
+  minutes?: number;
+  /** Route traffic through our residential proxy, billed per MB. */
+  useProxy?: boolean;
+  /** Two-letter exit country of the proxy, e.g. `de`. Defaults to `us`. */
+  proxyCountry?: string;
+  /** Hard cap on proxy traffic in MB; the browser stops when reached. Defaults to 100. */
+  proxyMbLimit?: number;
+  /** Your own proxy (`http://user:pass@host:port`) where `rates().ownProxy` is true. */
+  proxyUrl?: string;
+  solveCaptcha?: boolean;
+  blockAds?: boolean;
+  /** A saved profile id from `createProfile`, to keep logins between sessions. */
+  profileId?: string;
+  /** Record the session as a video, fetched later with `recording()`. */
+  record?: boolean;
+  width?: number;
+  height?: number;
+  /** Sent as Idempotency-Key — a retried start returns the same browser. */
+  idempotencyKey?: string;
+}
+
+/** A browser session. `websocketUrl` is only present in the `start` response. */
+export interface BrowserSession {
+  id: string;
+  /** `live`, `released` or `failed`. */
+  status: string;
+  /** CDP address for Playwright `connectOverCDP` / Puppeteer `connect`. */
+  websocketUrl?: string;
+  /** A page to watch the browser live, where offered. */
+  liveViewUrl?: string;
+  expiresAt?: string;
+  startedAt?: string;
+  releasedAt?: string;
+  minutesBilled?: number;
+  proxyMb?: number;
+  proxyLimitMb?: number;
+  retailMicroUsd?: number;
+  record: boolean;
+  raw?: Record<string, unknown>;
+}
+
+/** Input to `client.browser.setProxy`. */
+export interface BrowserProxyOptions {
+  /** Two-letter exit country. */
+  country?: string;
+  /** A fresh exit IP in the same country. */
+  rotate?: boolean;
+  /** Go direct, without a proxy. */
+  off?: boolean;
+  /** Raise the session's proxy traffic cap, in MB. */
+  proxyMbLimit?: number;
+}
+
+/** Response of `client.browser.setProxy`. */
+export interface BrowserProxyState {
+  country: string | null;
+  exitIp: string | null;
+  proxyLimitMb: number | null;
+  raw?: Record<string, unknown>;
+}
+
+/** A saved browser profile. */
+export interface BrowserProfile {
+  id: string;
+  name: string;
+  lastUsedAt?: string;
+  createdAt?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Search API
+// ---------------------------------------------------------------------------
+
+export type SerpType = 'search' | 'news' | 'images' | 'places';
+
+/** Response of `client.serp.rates`. */
+export interface SerpRates {
+  /** µUSD per request, by type. */
+  pricesMicroUsd: Record<string, number>;
+  /** Asking for more than 10 results is billed as this many requests. */
+  largePageUnits: number;
+  /** How long an identical search is answered from cache. */
+  cacheSeconds: number;
+  raw?: Record<string, unknown>;
+}
+
+/** Options for `client.serp.search`. */
+export interface SerpSearchOptions {
+  type?: SerpType;
+  /** ISO country the search is made from, e.g. `us`. */
+  country?: string;
+  /** Interface language, e.g. `en`. */
+  lang?: string;
+  /** A city or region, e.g. "Austin, Texas, United States". */
+  location?: string;
+  /** Results per page, 1-100. Defaults to 10. */
+  num?: number;
+  page?: number;
+  /** Always ask Google, never a cached answer. */
+  noCache?: boolean;
+}
+
+/** Response of `client.serp.search`. */
+export interface SerpResult {
+  id: string;
+  type: string;
+  cached: boolean;
+  retailMicroUsd: number;
+  /** Result rows; their fields depend on `type`. */
+  results: Record<string, unknown>[];
+  /** The full response, including answer box, related searches, etc. */
+  raw: Record<string, unknown>;
+}

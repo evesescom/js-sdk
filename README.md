@@ -2,7 +2,8 @@
 
 Official JavaScript / TypeScript SDK for the [Eveses](https://eveses.com) developer API
 (`/api/v1`). SMS numbers (activations & rentals + catalog), wallet, proxies, web-unblocker,
-temporary email inboxes, product trials, captcha solving, a unified order feed, consolidated
+temporary email inboxes, product trials, captcha solving, cloud browsers, a Google search
+API, a unified order feed, consolidated
 pricing, remaining quotas, and webhook signature verification — works on Node 18+ and any
 runtime that ships `fetch` + `crypto`.
 
@@ -56,6 +57,8 @@ The client exposes one namespace per product family:
 | `client.marketplace` | Browse the digital-goods marketplace (catalog / categories / filters) and purchase (quote / buy / orders / order / reveal). |
 | `client.trial` | Check trial status and subscribe to product trials. |
 | `client.captcha` | Solve captchas (pay-per-use, count-on-success) + rates + usage. |
+| `client.browser` | Cloud Chrome over CDP: start / list / release, switch proxy country live, saved profiles, session recordings. |
+| `client.serp` | Live Google results as JSON (web, news, images, places), billed per request. |
 | `client.orders` | Unified cross-product order history (normalised `OrderView`). |
 | `client.pricing` | Consolidated price list across all products. |
 | `client.quotas` | Remaining prepaid balances (trial credits, metered allowances). |
@@ -271,6 +274,64 @@ for (const t of usage.data) console.log(t.type, t.status, t.costCents);
 //   usage.unbilledMicroUsd — accrued-but-unbilled total
 ```
 
+## Cloud browser
+
+A real Chrome in the cloud for agents and scrapers. Start one, connect
+Playwright, Puppeteer or any CDP client to `websocketUrl`, release it when
+done. Billed per started minute, plus residential proxy traffic per MB.
+
+```ts
+import { chromium } from 'playwright-core';
+
+const session = await client.browser.start({
+  minutes: 10,
+  useProxy: true,        // residential proxy, billed per MB
+  proxyCountry: 'de',
+  proxyMbLimit: 100,     // the browser stops at this much traffic
+  record: true,          // a video, fetched later with recording()
+});
+try {
+  const browser = await chromium.connectOverCDP(session.websocketUrl!);
+  const page = browser.contexts()[0].pages()[0] ?? (await browser.contexts()[0].newPage());
+  await page.goto('https://example.com');
+  console.log(await page.title());
+
+  // Another exit country without restarting: tabs and cookies stay.
+  await client.browser.setProxy(session.id, { country: 'fr' });
+} finally {
+  await client.browser.release(session.id); // stops billing now
+}
+
+// Ready shortly after the session ends; EvesesNotFoundError until then.
+const mp4 = await client.browser.recording(session.id);
+```
+
+Profiles keep logins, cookies and storage between sessions:
+
+```ts
+const profile = await client.browser.createProfile('shop account');
+const s = await client.browser.start({ profileId: profile.id });
+// ...
+await client.browser.deleteProfile(profile.id);
+```
+
+Also: `client.browser.rates()`, `client.browser.list()`, `client.browser.profiles()`.
+See [`examples/cloud-browser.ts`](examples/cloud-browser.ts).
+
+## Search API
+
+```ts
+const r = await client.serp.search('best coffee grinder', { country: 'us', num: 10 });
+for (const row of r.results) console.log(row.position, row.title, row.url);
+console.log(r.raw.related_searches);
+
+const places = await client.serp.search('coffee', { type: 'places', location: 'Austin, Texas, United States' });
+const rates = await client.serp.rates(); // µUSD per request by type
+```
+
+`type` is `search` (default), `news`, `images` or `places`. A request that
+fails upstream is not charged. See [`examples/serp-search.ts`](examples/serp-search.ts).
+
 ## Orders, pricing, quotas
 
 Cross-product aggregates for unified dashboards.
@@ -392,9 +453,18 @@ node --test tests/
 
 ## Changelog
 
+### 0.8.0
+
+Current version: **0.8.0**.
+
+- New: `client.browser` — cloud Chrome over CDP for Playwright / Puppeteer:
+  start, list, release, switch the proxy country of a running browser,
+  saved profiles and session recordings.
+- New: `client.serp` — live Google results as JSON (web, news, images,
+  places), billed per request.
+
 ### 0.7.3
 
-Current version: **0.7.3**.
 
 - Fixed: `proxy.resetSessions()` called `/api/v1/proxy/sessions-reset`, which
   returned 404. It now calls `/api/v1/proxy/sessions/reset`.
