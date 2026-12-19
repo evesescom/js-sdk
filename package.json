@@ -1,6 +1,6 @@
 {
   "name": "@eveses/sdk",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Official Eveses SDK for the /api/v1 surface — numbers, wallet, proxy, webunblocker, emails, trial, captcha, cloud browser, search API, orders, pricing, quotas, webhooks.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

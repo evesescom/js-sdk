@@ -1,5 +1,5 @@
 import type { Eveses } from '../client';
-import type { SerpRates, SerpResult, SerpSearchOptions } from '../types';
+import type { SerpRates, SerpResult, SerpSearchOptions, SerpUsage, SerpUsageOptions, SerpUsageTotals } from '../types';
 
 /**
  * Search API namespace — live Google results as JSON (web, news, images,
@@ -46,4 +46,44 @@ export class Serp {
       raw: r,
     };
   }
+
+  /**
+   * Billed searches, newest first, with request counts and spend for today
+   * and the last 30 days. Page with `nextCursor`.
+   */
+  async usage(opts: SerpUsageOptions = {}): Promise<SerpUsage> {
+    const r = await this.client.request<Record<string, unknown>>({
+      method: 'GET',
+      path: '/api/v1/serp/usage',
+      query: { type: opts.type, cursor: opts.cursor, limit: opts.limit },
+    });
+    const meta = (r.meta ?? {}) as Record<string, unknown>;
+    const summary = (r.summary ?? {}) as Record<string, unknown>;
+    return {
+      data: Array.isArray(r.data)
+        ? (r.data as Record<string, unknown>[]).map((x) => ({
+            id: typeof x.id === 'string' ? x.id : '',
+            type: typeof x.type === 'string' ? x.type : '',
+            units: typeof x.units === 'number' ? x.units : 1,
+            cached: x.cached === true,
+            costMicroUsd: typeof x.cost_micro_usd === 'number' ? x.cost_micro_usd : 0,
+            createdAt: typeof x.created_at === 'string' ? x.created_at : undefined,
+          }))
+        : [],
+      today: totals(summary.today),
+      last30Days: totals(summary.last_30_days),
+      nextCursor: typeof meta.next_cursor === 'string' ? meta.next_cursor : undefined,
+      hasMore: meta.has_more === true,
+      unbilledMicroUsd: typeof meta.unbilled_micro_usd === 'number' ? meta.unbilled_micro_usd : 0,
+      raw: r,
+    };
+  }
+}
+
+function totals(v: unknown): SerpUsageTotals {
+  const t = (v ?? {}) as Record<string, unknown>;
+  return {
+    requests: typeof t.requests === 'number' ? t.requests : 0,
+    costMicroUsd: typeof t.cost_micro_usd === 'number' ? t.cost_micro_usd : 0,
+  };
 }

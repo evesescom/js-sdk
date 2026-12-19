@@ -134,7 +134,7 @@ test('proxy.subscriptionPause posts to the subscription route', async () => {
 test('read-only helpers hit the routes the API serves', async () => {
   const { fn, calls } = makeFetch([
     { status: 200, body: { ok: true } },
-    { status: 200, body: { iproyal: { gb_left: 3 } } },
+    { status: 200, body: { 'pool-101': { gb_left: 3 } } },
     { status: 200, body: { tier: 'silver' } },
     { status: 200, body: { active: 1 } },
   ]);

@@ -27,7 +27,7 @@ import { Webhooks } from './modules/webhooks';
 
 const DEFAULT_BASE_URL = 'https://api.eveses.com';
 const DEFAULT_TIMEOUT_MS = 30_000;
-const DEFAULT_USER_AGENT = '@eveses/sdk-js/0.8.0';
+const DEFAULT_USER_AGENT = '@eveses/sdk-js/0.9.0';
 
 /** Internal request shape used by every module. */
 export interface RequestOptions {

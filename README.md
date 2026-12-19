@@ -327,6 +327,7 @@ console.log(r.raw.related_searches);
 
 const places = await client.serp.search('coffee', { type: 'places', location: 'Austin, Texas, United States' });
 const rates = await client.serp.rates(); // µUSD per request by type
+const usage = await client.serp.usage({ limit: 50 }); // billed searches + today / 30-day totals
 ```
 
 `type` is `search` (default), `news`, `images` or `places`. A request that
@@ -453,9 +454,14 @@ node --test tests/
 
 ## Changelog
 
-### 0.8.0
+### 0.9.0
 
-Current version: **0.8.0**.
+Current version: **0.9.0**.
+
+- New: `client.serp.usage()` — billed searches, newest first, with request counts and
+  spend for today and the last 30 days.
+
+### 0.8.0
 
 - New: `client.browser` — cloud Chrome over CDP for Playwright / Puppeteer:
   start, list, release, switch the proxy country of a running browser,

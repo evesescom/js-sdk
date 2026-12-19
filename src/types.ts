@@ -493,7 +493,7 @@ export interface OrderViewPage {
 export interface QuotaEntry {
   /** Present on trial entries (e.g. "sms"). */
   service?: string;
-  /** Present on metered entries (e.g. "iproyal"). */
+  /** Present on metered entries (e.g. "pool-101"). */
   provider?: string;
   /** Counter unit, e.g. "count" | "gb" | "requests". */
   unit?: string;
@@ -673,5 +673,44 @@ export interface SerpResult {
   /** Result rows; their fields depend on `type`. */
   results: Record<string, unknown>[];
   /** The full response, including answer box, related searches, etc. */
+  raw: Record<string, unknown>;
+}
+
+/** Filters for `client.serp.usage`. */
+export interface SerpUsageOptions {
+  type?: SerpType;
+  /** `nextCursor` of the previous page. */
+  cursor?: string;
+  /** Rows per page, 1-100. Defaults to 20. */
+  limit?: number;
+}
+
+/** One billed search. The query text is not stored, so it is not listed. */
+export interface SerpUsageItem {
+  id: string;
+  type: string;
+  /** Billed as this many requests (2 when more than 10 results were asked for). */
+  units: number;
+  /** Answered from cache. */
+  cached: boolean;
+  costMicroUsd: number;
+  createdAt?: string;
+}
+
+/** Request count and spend for a period. */
+export interface SerpUsageTotals {
+  requests: number;
+  costMicroUsd: number;
+}
+
+/** Response of `client.serp.usage`: billed searches, newest first, with totals. */
+export interface SerpUsage {
+  data: SerpUsageItem[];
+  today: SerpUsageTotals;
+  last30Days: SerpUsageTotals;
+  nextCursor?: string;
+  hasMore: boolean;
+  /** Spent but not yet debited (the wallet is charged in whole cents). */
+  unbilledMicroUsd: number;
   raw: Record<string, unknown>;
 }
