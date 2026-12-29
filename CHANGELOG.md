@@ -4,6 +4,27 @@ All notable changes to this SDK. Versions follow the API's own
 [changelog](https://eveses.com/changelog/api); the SDK version and the API
 version are deliberately not the same number.
 
+## Unreleased
+
+### Fixed
+
+- `numbers` and `wallet.balance()` read the fields at the top level of the
+  answer, where the API sends them. Until now `numbers.create()` returned an
+  empty `orderId` for an order that was placed, and the balance was always 0.
+- `numbers.batch()` sends `items`, as the API expects. An item that could not
+  be bought comes back with status `failed` and the reason in `raw.message`.
+- `emails.list()` and `emails.messages()` return their items, and `read` is
+  right. Inbox methods take the order `uuid`, not the address.
+- `trial.status()` and `trial.subscribe()` list the services of the trial.
+
+### Changed
+
+- `EmailMessage.id` and the `messageId` of `emails.markRead()` are strings.
+
+### Added
+
+- `code` on every message of `numbers.sms()`.
+
 ## 0.9.0
 
 ### Added

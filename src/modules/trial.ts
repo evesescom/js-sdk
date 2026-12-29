@@ -14,8 +14,8 @@ export class Trial {
       method: 'GET',
       path: '/api/v1/trial',
     });
-    const services = Array.isArray(res.services)
-      ? (res.services as Record<string, unknown>[]).map(mapServiceStatus)
+    const services = Array.isArray(res.grants)
+      ? (res.grants as Record<string, unknown>[]).map(mapServiceStatus)
       : [];
     return { services, raw: res };
   }
@@ -30,8 +30,8 @@ export class Trial {
       path: '/api/v1/trial/subscribe',
       body: { services },
     });
-    const mapped = Array.isArray(res.services)
-      ? (res.services as Record<string, unknown>[]).map(mapServiceStatus)
+    const mapped = Array.isArray(res.grants)
+      ? (res.grants as Record<string, unknown>[]).map(mapServiceStatus)
       : [];
     return { services: mapped, raw: res };
   }

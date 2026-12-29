@@ -1,4 +1,5 @@
 import type { Eveses } from '../client';
+import { unwrap } from '../unwrap';
 import type {
   ActivationCreateRequest,
   CatalogCountriesResponse,
@@ -62,48 +63,49 @@ export class Numbers {
     if (req.idempotencyKey !== undefined) body.idempotency_key = req.idempotencyKey;
     if (req.maxPriceCents !== undefined) body.max_price_cents = req.maxPriceCents;
 
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'POST',
       path: '/api/v1/numbers/orders',
       body,
       headers,
     });
-    return mapOrder(res.data);
+    return mapOrder(unwrap(res));
   }
 
   /**
    * Create several orders in one call. Accepts an array of create requests and
-   * returns the created orders in the same order.
+   * returns the orders in the same order. An item that could not be bought has
+   * status `failed`, an empty `orderId` and the reason in `raw.message`.
    */
   async batch(reqs: ActivationCreateRequest[]): Promise<Order[]> {
-    const orders = reqs.map((req) => {
-      const o: Record<string, unknown> = {
-        mode: req.mode ?? 'activation',
-        country: req.country,
-        service: req.service,
-      };
-      if (req.durationMinutes !== undefined) o.duration_minutes = req.durationMinutes;
-      if (req.maxPriceCents !== undefined) o.max_price_cents = req.maxPriceCents;
-      return o;
-    });
+    const items = reqs.map((req) => ({
+      mode: req.mode ?? 'activation',
+      country: req.country,
+      service: req.service,
+      durationMinutes: req.durationMinutes,
+      maxPriceCents: req.maxPriceCents,
+      idempotencyKey: req.idempotencyKey,
+    }));
 
-    const res = await this.client.request<{ data: unknown }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'POST',
       path: '/api/v1/numbers/orders/batch',
-      body: { orders },
+      body: { items },
     });
-    return Array.isArray(res.data)
-      ? (res.data as Record<string, unknown>[]).map(mapOrder)
+    const results = unwrap(res).results;
+    return Array.isArray(results)
+      ? (results as Record<string, unknown>[]).map((r) =>
+          mapOrder(r.ok === false ? { ...r, status: 'failed' } : r))
       : [];
   }
 
   /** Get a single order. */
   async get(orderId: string): Promise<Order> {
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: `/api/v1/numbers/orders/${encodeURIComponent(orderId)}`,
     });
-    return mapOrder(res.data);
+    return mapOrder(unwrap(res));
   }
 
   /**
@@ -111,11 +113,11 @@ export class Numbers {
    * fresh (pulled from the upstream provider on demand).
    */
   async sms(orderId: string): Promise<OrderSmsBundle> {
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: `/api/v1/numbers/orders/${encodeURIComponent(orderId)}/sms`,
     });
-    const data = (res.data ?? {}) as Record<string, unknown>;
+    const data = unwrap(res);
     return {
       orderId: String(data.order_id ?? orderId),
       stored: mapSmsList(data.stored),
@@ -153,20 +155,20 @@ export class Numbers {
 
   /** Toggle auto-renew on a rental order. */
   async autoRenew(orderId: string, enabled: boolean): Promise<Order> {
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'POST',
       path: `/api/v1/numbers/orders/${encodeURIComponent(orderId)}/auto-renew`,
       body: { enabled },
     });
-    return mapOrder(res.data);
+    return mapOrder(unwrap(res));
   }
 
   private async action(orderId: string, verb: string): Promise<Order> {
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'POST',
       path: `/api/v1/numbers/orders/${encodeURIComponent(orderId)}/${verb}`,
     });
-    return mapOrder(res.data);
+    return mapOrder(unwrap(res));
   }
 
   // -------------------------------------------------------------------------
@@ -181,12 +183,12 @@ export class Numbers {
    */
   async countries(opts: { mode?: OrderMode } = {}): Promise<CatalogCountriesResponse> {
     const mode = opts.mode ?? 'activation';
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: '/api/v1/numbers/countries',
       query: { mode },
     });
-    const d = res.data ?? {};
+    const d = unwrap(res);
     return {
       mode: (typeof d.mode === 'string' ? d.mode : mode) as OrderMode,
       countries: Array.isArray(d.countries) ? (d.countries as unknown[]).map(String) : [],
@@ -204,12 +206,12 @@ export class Numbers {
     opts: { mode?: OrderMode; country?: string; currency?: string } = {},
   ): Promise<CatalogServicesResponse> {
     const mode = opts.mode ?? 'activation';
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: '/api/v1/numbers/products',
       query: { mode },
     });
-    const d = res.data ?? {};
+    const d = unwrap(res);
     return {
       mode: (typeof d.mode === 'string' ? d.mode : mode) as OrderMode,
       country: opts.country?.toLowerCase(),
@@ -257,7 +259,7 @@ export class Numbers {
     }
 
     const mode = opts.mode ?? 'activation';
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: '/api/v1/numbers/pricing',
       query: {
@@ -269,7 +271,7 @@ export class Numbers {
       },
     });
 
-    const d = res.data ?? {};
+    const d = unwrap(res);
     const services: CatalogServiceWithDurations[] = Array.isArray(d.services)
       ? (d.services as unknown[]).map(mapServiceEntry)
       : [];
@@ -307,6 +309,7 @@ function mapSmsList(value: unknown): OrderSms[] {
     return {
       id: typeof r.id === 'number' ? r.id : 0,
       text: typeof r.text === 'string' ? r.text : '',
+    code: typeof r.code === 'string' ? r.code : undefined,
       sender: typeof r.sender === 'string' ? r.sender : undefined,
       receivedAt: typeof r.received_at === 'string' ? r.received_at : undefined,
     };

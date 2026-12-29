@@ -63,54 +63,54 @@ export class Emails {
     const query: Record<string, string | number | boolean | undefined> = {};
     if (includeReleased) query.include_released = 1;
 
-    const res = await this.client.request<unknown[]>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: '/api/v1/emails/orders',
       query,
     });
-    return Array.isArray(res) ? res.map((r) => mapOrder(r as Record<string, unknown>)) : [];
+    return Array.isArray(res.emails) ? (res.emails as Record<string, unknown>[]).map(mapOrder) : [];
   }
 
-  /** Get a single inbox by email address. */
-  async get(email: string): Promise<EmailOrder> {
+  /** Get a single inbox by its order uuid. */
+  async get(uuid: string): Promise<EmailOrder> {
     const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
-      path: `/api/v1/emails/${encodeURIComponent(email)}`,
+      path: `/api/v1/emails/${encodeURIComponent(uuid)}`,
     });
     return mapOrder(res);
   }
 
   /** Paginated list of messages received in an inbox. */
-  async messages(email: string, opts: EmailMessageListOptions = {}): Promise<Paginated<EmailMessage>> {
+  async messages(uuid: string, opts: EmailMessageListOptions = {}): Promise<Paginated<EmailMessage>> {
     const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
-      path: `/api/v1/emails/${encodeURIComponent(email)}/messages`,
+      path: `/api/v1/emails/${encodeURIComponent(uuid)}/messages`,
       query: { page: opts.page, per_page: opts.perPage },
     });
-    const items = Array.isArray(res.data)
-      ? (res.data as Record<string, unknown>[]).map(mapMessage)
+    const items = Array.isArray(res.messages)
+      ? (res.messages as Record<string, unknown>[]).map(mapMessage)
       : [];
     return {
       items,
-      currentPage: typeof res.current_page === 'number' ? res.current_page : 1,
+      currentPage: typeof res.page === 'number' ? res.page : 1,
       perPage: typeof res.per_page === 'number' ? res.per_page : items.length,
       total: typeof res.total === 'number' ? res.total : items.length,
     };
   }
 
   /** Mark a specific message in an inbox as read. */
-  async markRead(email: string, messageId: number): Promise<Record<string, unknown>> {
+  async markRead(uuid: string, messageId: string): Promise<Record<string, unknown>> {
     return this.client.request({
       method: 'POST',
-      path: `/api/v1/emails/${encodeURIComponent(email)}/messages/${encodeURIComponent(String(messageId))}/read`,
+      path: `/api/v1/emails/${encodeURIComponent(uuid)}/messages/${encodeURIComponent(messageId)}/read`,
     });
   }
 
   /** Release (delete) an inbox early. */
-  async release(email: string): Promise<Record<string, unknown>> {
+  async release(uuid: string): Promise<Record<string, unknown>> {
     return this.client.request({
       method: 'DELETE',
-      path: `/api/v1/emails/${encodeURIComponent(email)}`,
+      path: `/api/v1/emails/${encodeURIComponent(uuid)}`,
     });
   }
 }
@@ -134,12 +134,12 @@ function mapOrder(r: Record<string, unknown>): EmailOrder {
 
 function mapMessage(r: Record<string, unknown>): EmailMessage {
   return {
-    id: typeof r.id === 'number' ? r.id : 0,
+    id: r.id === undefined || r.id === null ? '' : String(r.id),
     subject: typeof r.subject === 'string' ? r.subject : undefined,
     from: typeof r.from === 'string' ? r.from : undefined,
     body: typeof r.body === 'string' ? r.body : undefined,
     bodyHtml: typeof r.body_html === 'string' ? r.body_html : undefined,
-    read: r.read === true,
+    read: r.is_read === true,
     receivedAt: typeof r.received_at === 'string' ? r.received_at : undefined,
     raw: r,
   };

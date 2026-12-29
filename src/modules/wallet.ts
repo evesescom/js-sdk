@@ -1,4 +1,5 @@
 import type { Eveses } from '../client';
+import { unwrap } from '../unwrap';
 import type { WalletBalance } from '../types';
 
 /**
@@ -9,11 +10,11 @@ export class Wallet {
 
   /** Snapshot of total balance, currently held, and available (balance - held). */
   async balance(): Promise<WalletBalance> {
-    const res = await this.client.request<{ data: Record<string, unknown> }>({
+    const res = await this.client.request<Record<string, unknown>>({
       method: 'GET',
       path: '/api/v1/wallet',
     });
-    const d = res.data ?? {};
+    const d = unwrap(res);
     return {
       balance: numberOr(d.balance, 0),
       heldBalance: numberOr(d.held_balance, 0),

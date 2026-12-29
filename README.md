@@ -192,13 +192,13 @@ const inbox = await client.emails.purchase(
 console.log(inbox.address);
 
 const inboxes = await client.emails.list();             // include released: list(true)
-const one     = await client.emails.get(inbox.address); // inbox routes are keyed on the email address
+const one     = await client.emails.get(inbox.uuid);    // inbox routes are keyed on the order uuid
 
-const page = await client.emails.messages(inbox.address, { page: 1, perPage: 20 });
+const page = await client.emails.messages(inbox.uuid, { page: 1, perPage: 20 });
 for (const msg of page.items) console.log(msg.from, msg.subject);
 
-await client.emails.markRead(inbox.address, page.items[0].id);
-await client.emails.release(inbox.address);             // delete the inbox early
+await client.emails.markRead(inbox.uuid, page.items[0].id);
+await client.emails.release(inbox.uuid);                // delete the inbox early
 ```
 
 ## Marketplace

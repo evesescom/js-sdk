@@ -14,7 +14,8 @@ export type OrderStatus =
   | 'active'
   | 'finished'
   | 'cancelled'
-  | 'expired';
+  | 'expired'
+  | 'failed';
 
 /**
  * Input to `client.numbers.create`.
@@ -56,6 +57,8 @@ export interface Order {
 export interface OrderSms {
   id: number;
   text: string;
+  /** The verification code found in the text, when there is one. */
+  code?: string;
   sender?: string;
   receivedAt?: string;
 }
@@ -403,7 +406,7 @@ export interface EmailOrder {
 
 /** A single message inside an inbox. */
 export interface EmailMessage {
-  id: number;
+  id: string;
   subject?: string;
   from?: string;
   body?: string;
