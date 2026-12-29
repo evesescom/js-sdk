@@ -454,9 +454,16 @@ node --test tests/
 
 ## Changelog
 
-### 0.9.0
+### 0.10.0
 
-Current version: **0.9.0**.
+Current version: **0.10.0**.
+
+- Fixed: `client.numbers`, `client.wallet`, `client.emails` and `client.trial`
+  return the API's fields; `numbers.batch()` works again.
+- Changed: `EmailMessage.id` and the `messageId` of `emails.markRead()` are
+  strings; inbox methods take the order `uuid`.
+
+### 0.9.0
 
 - New: `client.serp.usage()` — billed searches, newest first, with request counts and
   spend for today and the last 30 days.
